@@ -51,7 +51,9 @@ public:
 
     if (registry_entry_) {
       io_iterator_t it = IO_OBJECT_NULL;
-      kern_return r = IORegistryEntryGetChildIterator(*registry_entry_, plane, &it);
+      kern_return r = IORegistryEntryGetChildIterator(*registry_entry_,
+                                                      plane,
+                                                      &it);
       if (r) {
         result = adopt_iokit_iterator(it);
       }
@@ -65,7 +67,9 @@ public:
 
     if (registry_entry_) {
       io_iterator_t it = IO_OBJECT_NULL;
-      kern_return r = IORegistryEntryGetParentIterator(*registry_entry_, plane, &it);
+      kern_return r = IORegistryEntryGetParentIterator(*registry_entry_,
+                                                       plane,
+                                                       &it);
       if (r) {
         result = adopt_iokit_iterator(it);
       }
@@ -77,7 +81,9 @@ public:
   [[nodiscard]] std::optional<std::string> find_location_in_plane(const io_name_t plane) const {
     if (registry_entry_) {
       io_name_t location;
-      kern_return r = IORegistryEntryGetLocationInPlane(*registry_entry_, plane, location);
+      kern_return r = IORegistryEntryGetLocationInPlane(*registry_entry_,
+                                                        plane,
+                                                        location);
       if (r) {
         return location;
       }
@@ -89,7 +95,8 @@ public:
   [[nodiscard]] std::optional<std::string> find_name() const {
     if (registry_entry_) {
       io_name_t name;
-      kern_return r = IORegistryEntryGetName(*registry_entry_, name);
+      kern_return r = IORegistryEntryGetName(*registry_entry_,
+                                             name);
       if (r) {
         return name;
       }
@@ -101,7 +108,9 @@ public:
   [[nodiscard]] std::optional<std::string> find_name_in_plane(const io_name_t plane) const {
     if (registry_entry_) {
       io_name_t name;
-      kern_return r = IORegistryEntryGetNameInPlane(*registry_entry_, plane, name);
+      kern_return r = IORegistryEntryGetNameInPlane(*registry_entry_,
+                                                    plane,
+                                                    name);
       if (r) {
         return name;
       }
@@ -115,7 +124,10 @@ public:
 
     if (registry_entry_) {
       CFMutableDictionaryRef properties = nullptr;
-      kern_return r = IORegistryEntryCreateCFProperties(*registry_entry_, &properties, kCFAllocatorDefault, kNilOptions);
+      kern_return r = IORegistryEntryCreateCFProperties(*registry_entry_,
+                                                        &properties,
+                                                        kCFAllocatorDefault,
+                                                        kNilOptions);
       if (r) {
         result = cf::adopt_cf_ptr(properties);
       }
@@ -128,10 +140,15 @@ public:
     std::optional<int64_t> result;
 
     if (registry_entry_) {
-      if (auto property = cf::adopt_cf_ptr(IORegistryEntryCreateCFProperty(*registry_entry_, key, kCFAllocatorDefault, kNilOptions))) {
+      if (auto property = cf::adopt_cf_ptr(IORegistryEntryCreateCFProperty(*registry_entry_,
+                                                                           key,
+                                                                           kCFAllocatorDefault,
+                                                                           kNilOptions))) {
         if (CFGetTypeID(*property) == CFNumberGetTypeID()) {
           int64_t value = 0;
-          if (CFNumberGetValue(static_cast<CFNumberRef>(*property), kCFNumberSInt64Type, &value)) {
+          if (CFNumberGetValue(static_cast<CFNumberRef>(*property),
+                               kCFNumberSInt64Type,
+                               &value)) {
             result = value;
           }
         }
@@ -145,7 +162,10 @@ public:
     std::optional<std::string> result;
 
     if (registry_entry_) {
-      if (auto property = cf::adopt_cf_ptr(IORegistryEntryCreateCFProperty(*registry_entry_, key, kCFAllocatorDefault, kNilOptions))) {
+      if (auto property = cf::adopt_cf_ptr(IORegistryEntryCreateCFProperty(*registry_entry_,
+                                                                           key,
+                                                                           kCFAllocatorDefault,
+                                                                           kNilOptions))) {
         result = cf::make_string(*property);
       }
     }
@@ -156,7 +176,9 @@ public:
   [[nodiscard]] std::optional<std::string> find_path(const io_name_t plane) const {
     if (registry_entry_) {
       io_string_t path;
-      kern_return r = IORegistryEntryGetPath(*registry_entry_, plane, path);
+      kern_return r = IORegistryEntryGetPath(*registry_entry_,
+                                             plane,
+                                             path);
       if (r) {
         return path;
       }
@@ -168,7 +190,8 @@ public:
   [[nodiscard]] std::optional<iokit_registry_entry_id::value_t> find_registry_entry_id() const noexcept {
     if (registry_entry_) {
       uint64_t id;
-      kern_return r = IORegistryEntryGetRegistryEntryID(*registry_entry_, &id);
+      kern_return r = IORegistryEntryGetRegistryEntryID(*registry_entry_,
+                                                        &id);
       if (r) {
         return iokit_registry_entry_id::value_t(id);
       }
@@ -179,7 +202,8 @@ public:
 
   [[nodiscard]] bool in_plane(const io_name_t plane) const noexcept {
     if (registry_entry_) {
-      return IORegistryEntryInPlane(*registry_entry_, plane);
+      return IORegistryEntryInPlane(*registry_entry_,
+                                    plane);
     }
 
     return false;
